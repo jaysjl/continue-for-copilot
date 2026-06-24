@@ -1,32 +1,78 @@
 # Continue for Copilot
 
-在 VS Code 状态栏添加一排快捷按钮，向 Copilot Chat 快速发送指令。
+Add quick action buttons to the VS Code status bar. One-click send preset messages to Copilot Chat, with scheduled auto-send, cycle mode, multiple stop conditions, and more.
 
-## 功能
+## Features
 
-- **快捷发送** — 点击按钮即刻发送预设文字到聊天
-- **定时发送** — 可按间隔自动发送（如每 5 分钟发一次「继续」）
-- **可配置** — 按钮文字、自动发送内容/周期、主题颜色均可自定义
+| Feature | Description |
+|------|------|
+| **Quick Send** | Click status bar buttons to instantly send text to Copilot Chat |
+| **Scheduled Auto-Send** | Auto-send at fixed intervals (default: 5 min) |
+| **Agent-Stop Mode** | Detect when Copilot finishes responding, then send next (≥10s cooldown) |
+| **3 Send Modes** | First reply / Cycle all replies / Custom text |
+| **4 Stop Conditions** | Manual / After N sends / After duration / At deadline (HH:MM:SS) |
+| **Theme Support** | Follow system / Yellow / Red / Custom color |
+| **i18n** | Auto-detect VS Code language (Chinese / English) |
 
-## 使用
+## Usage
 
-安装后在状态栏右侧出现一排按钮：
+Status bar layout after installation:
 
-| 继续 | 修改问题 | 代码审查 | 开启自动发送 | ⚙ |
+```
+| Continue | Fix Issue | Code Review | 🔄 Start Auto Send | ⚙ |
+```
 
-- 点击快捷文字按钮 → 发送到 Copilot Chat
-- 点击「开启自动发送」→ 启动定时发送
-- 点击齿轮 → 打开扩展设置
+- Click text buttons → send to Copilot Chat
+- Click 🔄 → toggle auto-send
+- When enabled, shows counter `3/50` or countdown `01:59:59`
+- Click ⚙ → open VS Code Settings
 
-## 设置
+### Shortcut
 
-| 配置 | 默认值 | 说明 |
-|------|--------|------|
-| `quickReplies` | 继续, 修改问题, 代码审查 | 快捷回复列表 |
-| `autoSend.enabled` | false | 启用定时发送 |
-| `autoSend.message` | (空) | 自动发送内容，留空用列表第一项 |
-| `autoSend.intervalMinutes` | 5 | 发送间隔（分钟） |
-| `theme` | system | 主题：跟随系统/黄色/红色/自定义 |
-| `buttonForeground` | #ffff00 | 自定义文字颜色 |
+| Key | Action |
+|-----|--------|
+| `Ctrl+Shift+K` / `Cmd+Shift+K` | Quick Send |
 
-快捷键：`Ctrl+Shift+K` / `Cmd+Shift+K`
+## Settings
+
+Open via `Ctrl+Shift+P` → Quick Send Settings, or click ⚙ on the status bar.
+
+### Quick Replies
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `quickReplies` | Continue, Fix Issue, Code Review | Reply list (defaults auto-translated by language) |
+
+### Auto Send
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `autoSend.enabled` | `false` | Enable/disable auto-send |
+| `autoSend.sendMode` | `first` | Mode: `first` / `cycle` / `custom` |
+| `autoSend.message` | `""` | Custom text (only for `custom` mode) |
+| `autoSend.intervalMode` | `fixed` | Trigger: `fixed` / `agentStop` |
+| `autoSend.intervalMinutes` | `5` | Interval in minutes (for `fixed` mode) |
+| `autoSend.stopCondition` | `manual` | Stop: `manual` / `count` / `duration` / `deadline` |
+| `autoSend.stopCount` | `50` | Max sends (for `count` mode) |
+| `autoSend.stopDurationMinutes` | `120` | Max duration min (for `duration` mode) |
+| `autoSend.stopDeadline` | `00:00:00` | Stop at HH:MM:SS (for `deadline` mode) |
+
+### Theme
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `theme` | `system` | Theme: `system` / `yellow` / `red` / `custom` |
+| `buttonForeground` | `#ffff00` | Custom text color (for `custom` theme) |
+
+## Development
+
+```bash
+npm install
+npm run compile
+npm run watch
+npx vsce package
+```
+
+## License
+
+MIT

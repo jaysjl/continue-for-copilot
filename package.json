@@ -1,7 +1,7 @@
 {
   "name": "continue-for-copilot",
-  "displayName": "Continue for Copilot",
-  "description": "在状态栏添加快捷按钮，一键发送预设指令到 Copilot Chat，支持定时自动发送",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "0.0.1",
   "publisher": "continue-for-copilot",
   "engines": {
@@ -18,17 +18,17 @@
     "commands": [
       {
         "command": "continue-for-copilot.quickSend",
-        "title": "快捷回复 (Quick Reply)",
+        "title": "%cmd.quickSend%",
         "icon": "$(arrow-right)"
       },
       {
         "command": "continue-for-copilot.toggleAutoSend",
-        "title": "开启自动发送继续",
+        "title": "%cmd.toggleAutoSend%",
         "icon": "$(sync)"
       },
       {
         "command": "continue-for-copilot.openSettings",
-        "title": "设置快捷发送",
+        "title": "%cmd.openSettings%",
         "icon": "$(gear)"
       }
     ],
@@ -48,46 +48,91 @@
       }
     ],
     "configuration": {
-      "title": "Continue for Copilot",
+      "title": "%config.title%",
       "properties": {
         "continueForCopilot.quickReplies": {
           "type": "array",
           "items": { "type": "string" },
           "default": ["继续", "修改问题", "代码审查"],
-          "description": "快捷回复列表，每个回复在状态栏显示为一个按钮",
+          "description": "%config.quickReplies%",
           "order": 1
         },
         "continueForCopilot.autoSend.enabled": {
           "type": "boolean",
           "default": false,
-          "description": "启用定时自动发送",
+          "description": "%config.autoSend.enabled%",
           "order": 2
+        },
+        "continueForCopilot.autoSend.sendMode": {
+          "type": "string",
+          "enum": ["first", "cycle", "custom"],
+          "default": "first",
+          "enumDescriptions": ["%config.autoSend.sendMode.first%", "%config.autoSend.sendMode.cycle%", "%config.autoSend.sendMode.custom%"],
+          "description": "%config.autoSend.sendMode%",
+          "order": 3
         },
         "continueForCopilot.autoSend.message": {
           "type": "string",
           "default": "",
-          "description": "自动发送的内容（留空使用快捷回复第一项）",
-          "order": 3
+          "description": "%config.autoSend.message%",
+          "order": 4
+        },
+        "continueForCopilot.autoSend.intervalMode": {
+          "type": "string",
+          "enum": ["fixed", "agentStop"],
+          "default": "fixed",
+          "enumDescriptions": ["%config.autoSend.intervalMode.fixed%", "%config.autoSend.intervalMode.agentStop%"],
+          "description": "%config.autoSend.intervalMode%",
+          "order": 5
         },
         "continueForCopilot.autoSend.intervalMinutes": {
           "type": "number",
           "default": 5,
           "minimum": 1,
-          "description": "自动发送间隔（分钟）",
-          "order": 4
+          "description": "%config.autoSend.intervalMinutes%",
+          "order": 6
+        },
+        "continueForCopilot.autoSend.stopCondition": {
+          "type": "string",
+          "enum": ["manual", "count", "duration", "deadline"],
+          "default": "manual",
+          "enumDescriptions": ["%config.autoSend.stopCondition.manual%", "%config.autoSend.stopCondition.count%", "%config.autoSend.stopCondition.duration%", "%config.autoSend.stopCondition.deadline%"],
+          "description": "%config.autoSend.stopCondition%",
+          "order": 7
+        },
+        "continueForCopilot.autoSend.stopCount": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "description": "%config.autoSend.stopCount%",
+          "order": 8
+        },
+        "continueForCopilot.autoSend.stopDurationMinutes": {
+          "type": "number",
+          "default": 120,
+          "minimum": 1,
+          "description": "%config.autoSend.stopDurationMinutes%",
+          "order": 9
+        },
+        "continueForCopilot.autoSend.stopDeadline": {
+          "type": "string",
+          "default": "00:00:00",
+          "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
+          "description": "%config.autoSend.stopDeadline%",
+          "order": 10
         },
         "continueForCopilot.theme": {
           "type": "string",
           "enum": ["system", "yellow", "red", "custom"],
           "default": "system",
-          "enumDescriptions": ["跟随系统", "黄色（警告背景）", "红色（错误背景）", "自定义文字颜色"],
-          "description": "按钮主题",
+          "enumDescriptions": ["%config.theme.system%", "%config.theme.yellow%", "%config.theme.red%", "%config.theme.custom%"],
+          "description": "%config.theme%",
           "order": 5
         },
         "continueForCopilot.buttonForeground": {
           "type": "string",
           "default": "#ffff00",
-          "description": "自定义文字颜色（仅「自定义」主题生效）",
+          "description": "%config.buttonForeground%",
           "order": 6
         }
       }
