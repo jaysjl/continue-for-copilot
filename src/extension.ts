@@ -454,7 +454,8 @@ function shouldStop(): boolean {
 // ========== 发送逻辑 ==========
 
 /**
- * 向 Copilot Chat 发送消息（剪贴板方式，不携带附件）。
+ * 向 Copilot Chat 发送消息。
+ * 优先 type 打字（不依赖剪贴板/焦点），剪贴板作为备选。
  */
 async function sendToCopilotChat(text: string): Promise<void> {
     if (!text) return;
@@ -462,27 +463,31 @@ async function sendToCopilotChat(text: string): Promise<void> {
     try {
         await vscode.commands.executeCommand('workbench.action.chat.focusInput');
     } catch {
-        // 聊天窗口未打开，先打开
         await vscode.commands.executeCommand('workbench.action.chat.open');
         await sleep(200);
         await vscode.commands.executeCommand('workbench.action.chat.focusInput');
     }
     await sleep(100);
 
-    const oldClip = await vscode.env.clipboard.readText();
-    await vscode.env.clipboard.writeText(text);
-    await vscode.commands.executeCommand('editor.action.clipboardPasteAction');
-    await sleep(100);
-    if (oldClip !== undefined) {
-        await vscode.env.clipboard.writeText(oldClip);
+    // 方式一：type 打字（不依赖焦点，浏览器安全）
+    try {
+        await vscode.commands.executeCommand('type', { text });
+    } catch {
+        // 方式二：剪贴板粘贴（桌面环境 fallback）
+        try {
+            await vscode.env.clipboard.writeText(text);
+            await vscode.commands.executeCommand('editor.action.clipboardPasteAction');
+        } catch {
+            // 两种方式都失败
+        }
     }
+    await sleep(100);
 
     try {
         await vscode.commands.executeCommand('workbench.action.chat.submit');
         return;
     } catch { /* fall through */ }
 
-    // 兜底：模拟回车
     await vscode.commands.executeCommand('type', { text: '\n' });
 }
 
