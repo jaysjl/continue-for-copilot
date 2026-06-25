@@ -15,7 +15,6 @@ const CONFIG_SECTION = 'continueForCopilot';
 let cycleIndex = 0;           // 循环发送模式下的当前索引
 let sentCount = 0;            // 已发送次数
 let autoStartTime = 0;        // 自动发送开始时间 (ms)
-let agentWasBusy = false;     // agent 上一轮是否忙碌（用于 agentStop 模式）
 
 /**
  * 扩展激活入口。构建状态栏按钮、注册命令、启动定时器。
@@ -26,7 +25,6 @@ export function activate(context: vscode.ExtensionContext) {
     sentCount = 0;
     cycleIndex = 0;
     autoStartTime = 0;
-    agentWasBusy = false;
 
     // ========== 颜色工具 ==========
 
@@ -196,9 +194,8 @@ export function activate(context: vscode.ExtensionContext) {
 
     // ========== 定时器 ==========
 
-    let sendTimer: NodeJS.Timeout | undefined;
-    let uiTimer: NodeJS.Timeout | undefined;
-    let agentPollTimer: NodeJS.Timeout | undefined;
+    let sendTimer: ReturnType<typeof setInterval> | undefined;
+    let uiTimer: ReturnType<typeof setInterval> | undefined;
     let sending = false;
 
     /**
@@ -244,39 +241,26 @@ export function activate(context: vscode.ExtensionContext) {
 
         if (!getAutoEnabled()) return;
 
-        // 重置运行时状态
         sentCount = 0;
         cycleIndex = 0;
         autoStartTime = Date.now();
-        agentWasBusy = false;
 
-        const mode = getIntervalMode();
+        const intervalMin = getAutoInterval();
+        doSend().then(() => checkAndStop());
 
-        if (mode === 'agentStop') {
-            // Agent 停止时发送：先立即发送一次，之后轮询等待 agent 空闲
-            startAgentPoll();
-        } else {
-            // 固定时间间隔
-            const intervalMin = getAutoInterval();
-            // 立即发送第一次
-            doSend().then(() => checkAndStop());
+        sendTimer = setInterval(async () => {
+            await checkAndStop();
+            if (!getAutoEnabled()) return;
+            await doSend();
+            await checkAndStop();
+        }, intervalMin * 60 * 1000);
 
-            sendTimer = setInterval(async () => {
-                await checkAndStop();
-                if (!getAutoEnabled()) return;
-                await doSend();
-                await checkAndStop();
-            }, intervalMin * 60 * 1000);
-        }
-
-        // UI 倒计时刷新（每秒）
         startUiTimer();
     }
 
     function stopAllTimers() {
         if (sendTimer) { clearInterval(sendTimer); sendTimer = undefined; }
         if (uiTimer) { clearInterval(uiTimer); uiTimer = undefined; }
-        if (agentPollTimer) { clearInterval(agentPollTimer); agentPollTimer = undefined; }
     }
 
     function startUiTimer() {
@@ -295,65 +279,6 @@ export function activate(context: vscode.ExtensionContext) {
                     checkAndStop();
                 }
             }, 1000);
-        }
-    }
-
-    /**
-     * Agent 停止检测模式。先发一条，之后每 3 秒轮询
-     * Copilot 空闲状态，空闲即发下一条（冷却 ≥10s）。
-     */
-    function startAgentPoll() {
-        // 先立即发送第一次
-        doSend().then(() => {
-            agentWasBusy = true; // 发送后认为 agent 忙碌
-            checkAndStop().then(() => {
-                if (getAutoEnabled()) pollAgentIdle();
-            });
-        });
-
-        let lastSendTime = Date.now();
-        const MIN_INTERVAL_MS = 10000; // 最短发送间隔 10 秒，防止连续触发
-
-        async function pollAgentIdle() {
-            if (!getAutoEnabled()) return;
-
-            agentPollTimer = setTimeout(async () => {
-                if (!getAutoEnabled()) return;
-
-                const idle = await isCopilotIdle();
-                const sinceLastSend = Date.now() - lastSendTime;
-
-                if (idle && agentWasBusy && sinceLastSend >= MIN_INTERVAL_MS) {
-                    // agent 从忙碌变为空闲，且距上次发送已过冷却期
-                    agentWasBusy = false;
-                    await checkAndStop();
-                    if (!getAutoEnabled()) return;
-                    await doSend();
-                    lastSendTime = Date.now();
-                    agentWasBusy = true;
-                    await checkAndStop();
-                } else if (idle && !agentWasBusy) {
-                    // 持续空闲
-                } else {
-                    // 仍然忙碌
-                    agentWasBusy = true;
-                }
-
-                if (getAutoEnabled()) pollAgentIdle();
-            }, 3000); // 每 3 秒轮询一次
-        }
-    }
-
-    /** 检测 Copilot 是否空闲（尽力检测）
-     *  注意：VS Code 没有公开 API 直接检测 Copilot agent 状态，
-     *  此方法为尽力检测。若 Copilot 持续活跃，agentStop 模式
-     *  降级为按 MIN_INTERVAL_MS（10秒）间隔发送。 */
-    async function isCopilotIdle(): Promise<boolean> {
-        try {
-            const allCommands = await vscode.commands.getCommands(true);
-            return allCommands.includes('workbench.action.chat.open');
-        } catch {
-            return true;
         }
     }
 
@@ -443,12 +368,6 @@ function advanceCycleIndex() {
     }
 }
 
-function getIntervalMode(): string {
-    return vscode.workspace
-        .getConfiguration(CONFIG_SECTION)
-        .get<string>('autoSend.intervalMode', 'fixed');
-}
-
 function getAutoInterval(): number {
     return vscode.workspace
         .getConfiguration(CONFIG_SECTION)
@@ -535,42 +454,36 @@ function shouldStop(): boolean {
 // ========== 发送逻辑 ==========
 
 /**
- * 向 Copilot Chat 发送消息。
- * 1. 直接带 query 打开 chat 并 submit
- * 2. fallback：剪贴板粘贴 + submit
- * 3. 最后兜底：模拟回车
+ * 向 Copilot Chat 发送消息（剪贴板方式，不携带附件）。
  */
 async function sendToCopilotChat(text: string): Promise<void> {
     if (!text) return;
 
-    await vscode.commands.executeCommand('workbench.action.chat.open', {
-        query: text,
-    });
-    await sleep(300);
+    try {
+        await vscode.commands.executeCommand('workbench.action.chat.focusInput');
+    } catch {
+        // 聊天窗口未打开，先打开
+        await vscode.commands.executeCommand('workbench.action.chat.open');
+        await sleep(200);
+        await vscode.commands.executeCommand('workbench.action.chat.focusInput');
+    }
+    await sleep(100);
+
+    const oldClip = await vscode.env.clipboard.readText();
+    await vscode.env.clipboard.writeText(text);
+    await vscode.commands.executeCommand('editor.action.clipboardPasteAction');
+    await sleep(100);
+    if (oldClip !== undefined) {
+        await vscode.env.clipboard.writeText(oldClip);
+    }
 
     try {
         await vscode.commands.executeCommand('workbench.action.chat.submit');
         return;
     } catch { /* fall through */ }
 
-    try {
-        await vscode.commands.executeCommand('workbench.action.chat.focusInput');
-        await sleep(150);
-        const oldClip = await vscode.env.clipboard.readText();
-        await vscode.env.clipboard.writeText(text);
-        await vscode.commands.executeCommand('editor.action.clipboardPasteAction');
-        await sleep(150);
-        await vscode.env.clipboard.writeText(oldClip);
-
-        try {
-            await vscode.commands.executeCommand('workbench.action.chat.submit');
-            return;
-        } catch { /* fall through */ }
-
-        await vscode.commands.executeCommand('type', { text: '\n' });
-    } catch (e) {
-        vscode.window.showErrorMessage(t('msg.sendFailed', String(e)));
-    }
+    // 兜底：模拟回车
+    await vscode.commands.executeCommand('type', { text: '\n' });
 }
 
 function sleep(ms: number): Promise<void> { return new Promise(r => setTimeout(r, ms)); }

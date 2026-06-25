@@ -3,7 +3,16 @@
   "displayName": "%displayName%",
   "description": "%description%",
   "version": "0.0.1",
+  "icon": "icon.png",
   "publisher": "continue-for-copilot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jaysjl/continue-for-copilot"
+  },
+  "homepage": "https://github.com/jaysjl/continue-for-copilot#readme",
+  "bugs": {
+    "url": "https://github.com/jaysjl/continue-for-copilot/issues"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -77,20 +86,12 @@
           "description": "%config.autoSend.message%",
           "order": 4
         },
-        "continueForCopilot.autoSend.intervalMode": {
-          "type": "string",
-          "enum": ["fixed", "agentStop"],
-          "default": "fixed",
-          "enumDescriptions": ["%config.autoSend.intervalMode.fixed%", "%config.autoSend.intervalMode.agentStop%"],
-          "description": "%config.autoSend.intervalMode%",
-          "order": 5
-        },
         "continueForCopilot.autoSend.intervalMinutes": {
           "type": "number",
           "default": 5,
           "minimum": 1,
           "description": "%config.autoSend.intervalMinutes%",
-          "order": 6
+          "order": 5
         },
         "continueForCopilot.autoSend.stopCondition": {
           "type": "string",
@@ -98,28 +99,28 @@
           "default": "manual",
           "enumDescriptions": ["%config.autoSend.stopCondition.manual%", "%config.autoSend.stopCondition.count%", "%config.autoSend.stopCondition.duration%", "%config.autoSend.stopCondition.deadline%"],
           "description": "%config.autoSend.stopCondition%",
-          "order": 7
+          "order": 6
         },
         "continueForCopilot.autoSend.stopCount": {
           "type": "number",
           "default": 50,
           "minimum": 1,
           "description": "%config.autoSend.stopCount%",
-          "order": 8
+          "order": 7
         },
         "continueForCopilot.autoSend.stopDurationMinutes": {
           "type": "number",
           "default": 120,
           "minimum": 1,
           "description": "%config.autoSend.stopDurationMinutes%",
-          "order": 9
+          "order": 8
         },
         "continueForCopilot.autoSend.stopDeadline": {
           "type": "string",
           "default": "00:00:00",
           "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
           "description": "%config.autoSend.stopDeadline%",
-          "order": 10
+          "order": 9
         },
         "continueForCopilot.theme": {
           "type": "string",
@@ -127,13 +128,13 @@
           "default": "system",
           "enumDescriptions": ["%config.theme.system%", "%config.theme.yellow%", "%config.theme.red%", "%config.theme.custom%"],
           "description": "%config.theme%",
-          "order": 5
+          "order": 10
         },
         "continueForCopilot.buttonForeground": {
           "type": "string",
           "default": "#ffff00",
           "description": "%config.buttonForeground%",
-          "order": 6
+          "order": 11
         }
       }
     }

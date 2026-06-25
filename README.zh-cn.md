@@ -8,7 +8,6 @@
 |------|------|
 | **快捷发送** | 点击状态栏按钮即刻发送预设文字到 Copilot Chat |
 | **定时自动发送** | 按固定时间间隔自动发送（默认 5 分钟） |
-| **Agent 停止时发送** | 检测 Copilot 完成响应后自动发送下一条（冷却 ≥10s） |
 | **三种发送模式** | 列表第一项 / 循环列表所有项 / 自定义内容 |
 | **四种停止条件** | 手动停止 / 发送 N 次后停止 / 持续 N 分钟后停止 / 指定时间点停止 |
 | **多种主题** | 跟随系统 / 黄色 / 红色 / 自定义文字颜色 |
@@ -50,8 +49,7 @@
 | `autoSend.enabled` | `false` | 启用/关闭定时发送 |
 | `autoSend.sendMode` | `first` | 发送内容模式：`first`(第一项) / `cycle`(循环) / `custom`(自定义) |
 | `autoSend.message` | `""` | 自定义内容（仅 `custom` 模式生效） |
-| `autoSend.intervalMode` | `fixed` | 触发模式：`fixed`(固定间隔) / `agentStop`(Agent 停止时) |
-| `autoSend.intervalMinutes` | `5` | 固定间隔分钟数（仅 `fixed` 模式） |
+| `autoSend.intervalMinutes` | `5` | 发送间隔分钟数 |
 | `autoSend.stopCondition` | `manual` | 停止条件：`manual` / `count`(次数) / `duration`(时长) / `deadline`(时间点) |
 | `autoSend.stopCount` | `50` | 次数上限（仅 `count` 模式） |
 | `autoSend.stopDurationMinutes` | `120` | 持续时长分钟（仅 `duration` 模式） |

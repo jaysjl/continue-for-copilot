@@ -8,7 +8,6 @@ Add quick action buttons to the VS Code status bar. One-click send preset messag
 |------|------|
 | **Quick Send** | Click status bar buttons to instantly send text to Copilot Chat |
 | **Scheduled Auto-Send** | Auto-send at fixed intervals (default: 5 min) |
-| **Agent-Stop Mode** | Detect when Copilot finishes responding, then send next (≥10s cooldown) |
 | **3 Send Modes** | First reply / Cycle all replies / Custom text |
 | **4 Stop Conditions** | Manual / After N sends / After duration / At deadline (HH:MM:SS) |
 | **Theme Support** | Follow system / Yellow / Red / Custom color |
@@ -50,8 +49,7 @@ Open via `Ctrl+Shift+P` → Quick Send Settings, or click ⚙ on the status bar.
 | `autoSend.enabled` | `false` | Enable/disable auto-send |
 | `autoSend.sendMode` | `first` | Mode: `first` / `cycle` / `custom` |
 | `autoSend.message` | `""` | Custom text (only for `custom` mode) |
-| `autoSend.intervalMode` | `fixed` | Trigger: `fixed` / `agentStop` |
-| `autoSend.intervalMinutes` | `5` | Interval in minutes (for `fixed` mode) |
+| `autoSend.intervalMinutes` | `5` | Interval in minutes |
 | `autoSend.stopCondition` | `manual` | Stop: `manual` / `count` / `duration` / `deadline` |
 | `autoSend.stopCount` | `50` | Max sends (for `count` mode) |
 | `autoSend.stopDurationMinutes` | `120` | Max duration min (for `duration` mode) |
